@@ -4,9 +4,24 @@
 import os
 from pathlib import Path
 from pdf2image import convert_from_path
+from pdf2image.exceptions import PDFPageCountError
 
 
-def split_pdf(input_pdf, output_dir=None, dpi=200, fmt="png", first_page=None, last_page=None, poppler_path=None):
+class IncorrectPDFPasswordError(Exception):
+    """암호화된 PDF에 잘못된 비밀번호가 제공되었을 때 발생"""
+
+
+def split_pdf(
+    input_pdf,
+    output_dir=None,
+    dpi=200,
+    fmt="png",
+    first_page=None,
+    last_page=None,
+    poppler_path=None,
+    userpw=None,
+    ownerpw=None,
+):
     """PDF 파일을 이미지 파일로 변환"""
     
     if not os.path.exists(input_pdf):
@@ -29,8 +44,19 @@ def split_pdf(input_pdf, output_dir=None, dpi=200, fmt="png", first_page=None, l
         kwargs["last_page"] = last_page
     if poppler_path:
         kwargs["poppler_path"] = poppler_path
+    if userpw:
+        kwargs["userpw"] = userpw
+    if ownerpw:
+        kwargs["ownerpw"] = ownerpw
     
-    images = convert_from_path(input_pdf, **kwargs)
+    try:
+        images = convert_from_path(input_pdf, **kwargs)
+    except PDFPageCountError as exc:
+        error_message = str(exc)
+        if "Incorrect password" in error_message:
+            raise IncorrectPDFPasswordError("PDF 비밀번호가 올바르지 않습니다.") from exc
+        raise
+
     print(f"총 페이지: {len(images)}")
     
     for idx, image in enumerate(images, 1):
@@ -54,8 +80,17 @@ def main():
         print("다시 입력해주세요.\n")
     
     print("\n변환을 시작합니다...\n")
-    
-    split_pdf(input_pdf=input_pdf)
+
+    password = None
+    while True:
+        try:
+            split_pdf(input_pdf=input_pdf, userpw=password)
+            break
+        except IncorrectPDFPasswordError:
+            password = input("🔒 PDF 비밀번호를 입력하세요: ").strip()
+            if not password:
+                print("❌ 비밀번호가 입력되지 않아 변환을 중단했습니다.")
+                break
 
 
 if __name__ == "__main__":
