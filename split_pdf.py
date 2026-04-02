@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PDF를 여러 개의 이미지로 변환"""
 
+import argparse
 import os
 from pathlib import Path
 from pdf2image import convert_from_path
@@ -68,23 +69,54 @@ def split_pdf(
 
 
 def main():
+    parser = argparse.ArgumentParser(description="PDF를 이미지로 변환")
+    parser.add_argument("input_pdf", nargs="?", help="입력 PDF 파일 경로")
+    parser.add_argument("-o", "--output", dest="output_dir", help="출력 폴더")
+    parser.add_argument("-d", "--dpi", type=int, default=200, help="해상도 (기본값: 200)")
+    parser.add_argument(
+        "-f",
+        "--format",
+        dest="fmt",
+        default="png",
+        choices=["png", "jpg", "ppm"],
+        help="이미지 형식 (png, jpg, ppm)",
+    )
+    parser.add_argument("--first-page", type=int, help="시작 페이지 (1부터 시작)")
+    parser.add_argument("--last-page", type=int, help="끝 페이지")
+    parser.add_argument("-p", "--poppler-path", help="poppler 설치 경로")
+    parser.add_argument("--password", dest="userpw", help="PDF 사용자 비밀번호")
+    parser.add_argument("--owner-password", dest="ownerpw", help="PDF 소유자 비밀번호")
+    args = parser.parse_args()
+
     print("=" * 40)
     print("PDF를 이미지로 변환")
     print("=" * 40)
-    
-    while True:
-        input_pdf = input("\nPDF 파일 경로를 입력하세요: ").strip().strip("'\"")
-        if os.path.exists(input_pdf):
-            break
-        print(f"❌ 파일을 찾을 수 없습니다: {input_pdf}")
-        print("다시 입력해주세요.\n")
-    
+
+    input_pdf = args.input_pdf
+    if not input_pdf:
+        while True:
+            input_pdf = input("\nPDF 파일 경로를 입력하세요: ").strip().strip("'\"")
+            if os.path.exists(input_pdf):
+                break
+            print(f"❌ 파일을 찾을 수 없습니다: {input_pdf}")
+            print("다시 입력해주세요.\n")
+
     print("\n변환을 시작합니다...\n")
 
-    password = None
+    password = args.userpw
     while True:
         try:
-            split_pdf(input_pdf=input_pdf, userpw=password)
+            split_pdf(
+                input_pdf=input_pdf,
+                output_dir=args.output_dir,
+                dpi=args.dpi,
+                fmt=args.fmt,
+                first_page=args.first_page,
+                last_page=args.last_page,
+                poppler_path=args.poppler_path,
+                userpw=password,
+                ownerpw=args.ownerpw,
+            )
             break
         except IncorrectPDFPasswordError:
             password = input("🔒 PDF 비밀번호를 입력하세요: ").strip()
