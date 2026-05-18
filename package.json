@@ -1,0 +1,10 @@
+{
+  "name": "pdf-image-splitter-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-extension.js",
+    "check": "node --check src/popup.js && node --check src/zip.js"
+  }
+}

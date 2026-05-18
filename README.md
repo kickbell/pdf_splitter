@@ -1,8 +1,29 @@
-# PDF Splitter - PDF를 이미지로 변환
+# PDF Image Splitter
 
-PDF 파일을 여러 개의 이미지 파일로 변환하는 파이썬 스크립트입니다.
+PDF 파일의 각 페이지를 이미지로 변환하는 Chrome 확장프로그램입니다. 기존 Python CLI 스크립트도 함께 유지되어 있습니다.
 
-## 설치
+## Chrome 확장프로그램 사용
+
+### 권장: 배포 폴더 빌드 후 로드
+
+```bash
+npm run build
+```
+
+1. Chrome에서 `chrome://extensions`를 엽니다.
+2. 오른쪽 위의 `개발자 모드`를 켭니다.
+3. `압축해제된 확장 프로그램을 로드합니다`를 누르고 `dist/extension` 폴더를 선택합니다.
+4. 툴바의 PDF Image Splitter 아이콘을 눌러 PDF를 선택합니다.
+5. 이미지 형식, DPI, 페이지 범위를 선택하고 `이미지 다운로드`를 누릅니다.
+
+변환은 브라우저 안에서만 실행되며 PDF 파일은 외부 서버로 업로드되지 않습니다. 결과는 페이지별 이미지가 들어 있는 ZIP 파일로 다운로드됩니다.
+
+## 포함된 라이브러리
+
+- PDF 렌더링: Mozilla PDF.js (`lib/pdfjs`, Apache-2.0)
+- ZIP 생성: `src/zip.js`의 브라우저 내장 Blob 기반 구현
+
+## Python CLI 사용
 
 ### 1. 의존성 설치
 

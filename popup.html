@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PDF Image Splitter</title>
+    <link rel="stylesheet" href="src/popup.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <img src="icons/icon48.png" alt="" class="logo">
+        <div>
+          <h1>PDF Image Splitter</h1>
+          <p id="fileSummary">PDF를 선택하세요</p>
+        </div>
+      </header>
+
+      <section class="drop-zone" id="dropZone">
+        <input id="pdfInput" class="file-input" type="file" accept="application/pdf,.pdf">
+        <label for="pdfInput" class="file-label">
+          <span class="file-label-main">PDF 파일 선택</span>
+          <span class="file-label-sub" id="fileName">선택된 파일 없음</span>
+        </label>
+      </section>
+
+      <section class="controls" aria-label="변환 옵션">
+        <label class="field">
+          <span>이미지 형식</span>
+          <select id="format">
+            <option value="png">PNG</option>
+            <option value="jpeg">JPG</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>DPI</span>
+          <select id="dpi">
+            <option value="144">144</option>
+            <option value="200" selected>200</option>
+            <option value="300">300</option>
+          </select>
+        </label>
+
+        <div class="range-grid">
+          <label class="field">
+            <span>시작 페이지</span>
+            <input id="firstPage" type="number" min="1" inputmode="numeric" placeholder="1">
+          </label>
+          <label class="field">
+            <span>끝 페이지</span>
+            <input id="lastPage" type="number" min="1" inputmode="numeric" placeholder="전체">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>PDF 비밀번호</span>
+          <input id="password" type="password" autocomplete="off" placeholder="필요한 경우">
+        </label>
+      </section>
+
+      <section class="status-panel" aria-live="polite">
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p id="statusText">대기 중</p>
+      </section>
+
+      <div class="actions">
+        <button id="cancelButton" type="button" class="secondary" disabled>취소</button>
+        <button id="convertButton" type="button" disabled>이미지 다운로드</button>
+      </div>
+    </main>
+
+    <script type="module" src="src/popup.js"></script>
+  </body>
+</html>
